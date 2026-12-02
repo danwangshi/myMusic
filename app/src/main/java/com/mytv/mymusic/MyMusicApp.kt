@@ -45,6 +45,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.isTelevision
 import java.io.File
 
@@ -133,6 +134,8 @@ class MyMusicApp : Application(), ViewModelStoreOwner, Configuration.Provider {
         super.onCreate()
         // 先于仓库、数据库和后台组件安装；写报告失败也会交还 Android 原 handler。
         CrashReporter.install(this)
+        // 设备性能分档先定：模糊策略、限帧和歌词舞台的默认值都要读它
+        DeviceGrade.resolve(this)
         LxSources.attach(this)
         // 解析层多认识的平台（汽水等）不会写进已导入脚本的能力表，启动时后台补探一次；
         // 只对旧版本的记录跑 QuickJS，不挡启动，失败保留旧表等下次

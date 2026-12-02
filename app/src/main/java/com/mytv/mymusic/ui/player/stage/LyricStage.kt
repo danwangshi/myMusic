@@ -75,6 +75,7 @@ import com.mytv.mymusic.ui.player.LocalLyricFont
 import com.mytv.mymusic.ui.player.RhythmFeed
 import com.mytv.mymusic.ui.player.TvFrameGate
 import com.mytv.mymusic.ui.player.rememberSystemAnimationsOff
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.LocalAppearance
 import com.mytv.mymusic.ui.player.share.LocalLyricPickProbe
 import com.mytv.mymusic.ui.player.share.pickShareAction
@@ -514,7 +515,7 @@ private fun StageFrames(
         var anim = (clock.seconds * 1e9).toLong()
         while (true) {
             withFrameNanos { now ->
-                if (tv && !TvFrameGate.due(now)) return@withFrameNanos
+                if ((tv || DeviceGrade.weak) && !TvFrameGate.due(now)) return@withFrameNanos
                 val pos = position.value
                 if (pos != basePos) {
                     basePos = pos

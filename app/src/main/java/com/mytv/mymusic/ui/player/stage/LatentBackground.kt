@@ -86,6 +86,7 @@ import com.mytv.mymusic.ui.player.COLOR_SAMPLE_PX
 import com.mytv.mymusic.ui.player.RhythmFeed
 import com.mytv.mymusic.ui.player.TvFrameGate
 import com.mytv.mymusic.ui.player.rememberSystemAnimationsOff
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.LocalAppearance
 import com.mytv.mymusic.ui.theme.coverColorCacheKey
 import kotlinx.coroutines.CoroutineScope
@@ -1149,7 +1150,7 @@ internal fun LatentBackground(cover: String, playing: Boolean, modifier: Modifie
             var last = withFrameNanos { it }
             while (true) {
                 withFrameNanos { now ->
-                    if (tv && !TvFrameGate.due(now)) return@withFrameNanos
+                    if ((tv || DeviceGrade.weak) && !TvFrameGate.due(now)) return@withFrameNanos
                     val dtMs = ((now - last) / 1e6f).coerceIn(0f, MAX_STEP_MS)
                     last = now
                     if (paused) feed?.clear() else feed?.advance(now, dtMs / 1000f)
@@ -1294,7 +1295,7 @@ private class LatentHost(private val tv: Boolean, initial: IntArray) {
         // 位图按最小的点（低频最大）分配，点变大时只用左上那一块
         val most = renderer.gridSize(size.width, size.height, density, min(frame.pxSize, LatentTuning.MIN_DITHER_SIZE))
         if (pixels.size < most.width * most.height) pixels = IntArray(most.width * most.height)
-        val cell = renderer.render(frame, size.width, size.height, density, pixels, parallel = tv && PARALLEL)
+        val cell = renderer.render(frame, size.width, size.height, density, pixels, parallel = (tv || DeviceGrade.weak) && PARALLEL)
         val cols = renderer.cols
         val rows = renderer.rows
         val next = (written + 1) % bitmaps.size

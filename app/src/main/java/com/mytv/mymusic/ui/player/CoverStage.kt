@@ -79,6 +79,7 @@ import com.mytv.mymusic.ui.CoverBox
 import com.mytv.mymusic.ui.components.LocalAppWindow
 import com.mytv.mymusic.ui.components.rememberSettlingOffsetState
 import com.mytv.mymusic.ui.components.sharedNowPlayingCover
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.LocalAppearance
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -151,16 +152,16 @@ fun CoverStage(
     LaunchedEffect(stage, spin, reduceMotion, tv) {
         when {
             spin -> {
-                var last = withFrameNanos { it }
-                while (true) {
-                    withFrameNanos { now ->
-                        // 按真实间隔累加角度：电视上隔一帧才转一次，转速不变
-                        if (!tv || TvFrameGate.due(now)) {
-                            stage.angle = advanceSpin(stage.angle, now - last)
-                            last = now
+                    var last = withFrameNanos { it }
+                    while (true) {
+                        withFrameNanos { now ->
+                            // 按真实间隔累加角度：电视和弱性能设备上隔一帧才转一次，转速不变
+                            if (!(tv || DeviceGrade.weak) || TvFrameGate.due(now)) {
+                                stage.angle = advanceSpin(stage.angle, now - last)
+                                last = now
+                            }
                         }
                     }
-                }
             }
             reduceMotion -> stage.angle = 0f
             // 圆角方形四向对称，转回最近的直角就是正向

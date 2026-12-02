@@ -1,10 +1,10 @@
 package com.mytv.mymusic.ui.player.stage
 
-import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.isTelevision
 
 /**
@@ -16,7 +16,7 @@ object StageDevice {
     private var resolved = false
 
     /**
-     * 实时模糊默认开不开：Android 12 起、不是电视、不是低内存设备，和应用里“模糊效果：自动”的规则一样。
+     * 实时模糊默认开不开：Android 12 起、不是电视、不是弱性能设备，和应用里“模糊效果：自动”的规则一样。
      * 没定档之前（单测、预览）按开算。
      */
     @Volatile
@@ -25,8 +25,8 @@ object StageDevice {
 
     fun resolve(context: Context) {
         if (resolved) return
-        val lowRam = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
-        liveBlur = Build.VERSION.SDK_INT >= 31 && !context.isTelevision() && !lowRam
+        // 投影仪、老盒子常不被认成电视，性能弱也不开实时模糊，见 DeviceGrade
+        liveBlur = Build.VERSION.SDK_INT >= 31 && !context.isTelevision() && !DeviceGrade.resolve(context)
         resolved = true
     }
 }

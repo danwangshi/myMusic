@@ -60,6 +60,7 @@ import com.mytv.mymusic.ui.player.TvFrameGate
 import com.mytv.mymusic.ui.player.stage.LyricStageContext
 import com.mytv.mymusic.ui.player.stage.StageRandom
 import com.mytv.mymusic.ui.player.stage.stableHash
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.coverColorCacheKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -841,7 +842,7 @@ internal fun AmllMeshBackground(ctx: LyricStageContext, modifier: Modifier = Mod
         var last = withFrameNanos { it }
         while (true) {
             val done = withFrameNanos { now ->
-                if (tv && !TvFrameGate.due(now)) return@withFrameNanos false
+                if ((tv || DeviceGrade.weak) && !TvFrameGate.due(now)) return@withFrameNanos false
                 val deltaMs = ((now - last) / 1e6).coerceIn(0.0, 100.0)
                 last = now
                 renderer.volume = if (audio != null && flowing) audio.bass.coerceIn(0f, 1f) / 10.0 else 0.0
@@ -852,7 +853,7 @@ internal fun AmllMeshBackground(ctx: LyricStageContext, modifier: Modifier = Mod
             if (done) break
         }
     }
-    val downscale = if (tv) 4 else 2
+    val downscale = if (tv || DeviceGrade.weak) 4 else 2
     Box(modifier.fillMaxSize().clipToBounds()) {
         Spacer(
             Modifier

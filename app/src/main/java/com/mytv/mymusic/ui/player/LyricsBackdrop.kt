@@ -68,6 +68,7 @@ import com.mytv.mymusic.playback.RhythmFrame
 import com.mytv.mymusic.playback.RhythmTimeline
 import com.mytv.mymusic.ui.components.LocalAppWindow
 import com.mytv.mymusic.ui.theme.LocalAppearance
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.LocalSeedColor
 import com.mytv.mymusic.ui.theme.coverColorCacheKey
 import kotlinx.coroutines.Dispatchers
@@ -255,7 +256,7 @@ fun LyricsBackdrop(
             // 电视上限 30 帧，和封面旋转、逐字歌词落在同一批垂直同步上（见 TvFrameGate）
             while (true) {
                 val settled = withFrameNanos { now ->
-                    if (tv && !TvFrameGate.due(now)) return@withFrameNanos false
+                    if ((tv || DeviceGrade.weak) && !TvFrameGate.due(now)) return@withFrameNanos false
                     if (reactive && feed != null) feed.feedUntil(now, offsetUs, motion) else motion.beatTimeS = Double.NaN
                     motion.advanceTo(now)
                     pulse.publish(motion)
@@ -271,7 +272,7 @@ fun LyricsBackdrop(
     }
 
     val surface = scheme.surface
-    val downscale = if (tv) TV_FIELD_DOWNSCALE else FIELD_DOWNSCALE
+    val downscale = if (tv || DeviceGrade.weak) TV_FIELD_DOWNSCALE else FIELD_DOWNSCALE
     // 流光层已经缩小 downscale 倍，封面节点相对屏幕仍是 1/COVER_DOWNSCALE，模糊半径不变
     val coverDownscale = COVER_DOWNSCALE / downscale
     Box(modifier.fillMaxSize().clipToBounds()) {

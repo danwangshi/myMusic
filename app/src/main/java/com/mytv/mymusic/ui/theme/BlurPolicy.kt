@@ -1,6 +1,5 @@
 package com.mytv.mymusic.ui.theme
 
-import android.app.ActivityManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -19,7 +18,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.materials.HazeMaterials
 
-/** 实时模糊是否开启。电视和低内存设备在“自动”下关闭，改用不透明底色。 */
+/** 实时模糊是否开启。电视和弱性能设备在“自动”下关闭，改用不透明底色。 */
 @Immutable
 data class BlurPolicy(val enabled: Boolean)
 
@@ -36,7 +35,8 @@ fun rememberBlurPolicy(mode: BlurMode, tv: Boolean): BlurPolicy {
             enabled = when (mode) {
                 BlurMode.On -> true
                 BlurMode.Off -> false
-                BlurMode.Auto -> Build.VERSION.SDK_INT >= 31 && !tv && !context.isLowRam()
+                // 投影仪、老盒子常不被认成电视，弱性能设备也走不透明底色，见 DeviceGrade
+                BlurMode.Auto -> Build.VERSION.SDK_INT >= 31 && !tv && !DeviceGrade.resolve(context)
             },
         )
     }
@@ -50,7 +50,7 @@ fun rememberBlurPolicy(mode: BlurMode, tv: Boolean): BlurPolicy {
 fun Modifier.frosted(color: Color, shape: Shape = RectangleShape, state: HazeState? = LocalHazeState.current): Modifier {
     val policy = LocalBlurPolicy.current
     return if (state != null && policy.enabled) {
-        // 是否模糊由 BlurPolicy 决定（电视、低内存、Android 12 以下已排除），这里强制打开，不再走 Haze 的保守判断
+        // 是否模糊由 BlurPolicy 决定（电视、弱性能设备、Android 12 以下已排除），这里强制打开，不再走 Haze 的保守判断
         this.hazeBlur(HazeInput.Sources(state), style = HazeMaterials.regular(color).then { blurEnabled(true) })
     } else {
         this.background(color, shape)
@@ -60,6 +60,3 @@ fun Modifier.frosted(color: Color, shape: Shape = RectangleShape, state: HazeSta
 fun Context.isTelevision(): Boolean =
     (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION ||
         packageManager.hasSystemFeature("android.software.leanback")
-
-private fun Context.isLowRam(): Boolean =
-    (getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true

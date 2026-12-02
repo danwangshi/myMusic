@@ -93,6 +93,7 @@ import com.mytv.mymusic.ui.player.share.pickShareAction
 import com.mytv.mymusic.ui.player.stage.LyricStageContext
 import com.mytv.mymusic.ui.player.stage.StageDisplay
 import com.mytv.mymusic.ui.player.stage.StageLine
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import kotlinx.coroutines.flow.first
 import kotlin.math.abs
 import kotlin.math.max
@@ -821,7 +822,7 @@ private fun AmllFrames(engine: AmllEngine, ctx: LyricStageContext, tv: Boolean) 
     LaunchedEffect(engine, tv) {
         while (true) {
             val busy = withFrameNanos { now ->
-                if (tv && !TvFrameGate.due(now)) true else engine.frame(now, clock.ms.toDouble(), !paused.value)
+                if ((tv || DeviceGrade.weak) && !TvFrameGate.due(now)) true else engine.frame(now, clock.ms.toDouble(), !paused.value)
             }
             if (!busy) {
                 val stamp = Triple(clock.ms, paused.value, engine.wake.intValue)

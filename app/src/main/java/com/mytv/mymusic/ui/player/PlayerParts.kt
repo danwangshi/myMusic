@@ -107,6 +107,7 @@ import com.mytv.mymusic.ui.components.LocalAppWindow
 import com.mytv.mymusic.ui.components.distinctKeys
 import com.mytv.mymusic.ui.components.tvFocusRing
 import com.mytv.mymusic.ui.theme.BlurMode
+import com.mytv.mymusic.ui.theme.DeviceGrade
 import com.mytv.mymusic.ui.theme.LocalAppearance
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -921,7 +922,7 @@ internal fun KaraokeLine(
     position: State<Long>,
     playing: Boolean,
     style: TextStyle,
-    capFrames: Boolean = LocalAppWindow.current.isTv,
+    capFrames: Boolean = LocalAppWindow.current.isTv || DeviceGrade.weak,
     weight: FontWeight = FontWeight.Black,
     fadeUnsung: Boolean = false,
 ) {
